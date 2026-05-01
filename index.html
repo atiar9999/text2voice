@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EchoSpeak Pro</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%2305070a%22/><text y=%22.9em%22 font-size=%2280%22 x=%225%22 fill=%22%2300f2ff%22 font-family=%22monospace%22 font-weight=%22bold%22>V</text><circle cx=%2270%22 cy=%2230%22 r=%2210%22 fill=%22%23bc13fe%22/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ─── THEME ─────────────────────────────────────────────────────── */
+:root {
+  --cyan: #00e5ff;
+  --cyan-dim: rgba(0,229,255,0.12);
+  --cyan-glow: rgba(0,229,255,0.25);
+  --purple: #b57bee;
+  --purple-dim: rgba(181,123,238,0.12);
+  --bg: #0a0c12;
+  --surface: #131720;
+  --surface2: #1c2130;
+  --border: rgba(255,255,255,0.07);
+  --border-hover: rgba(255,255,255,0.14);
+  --text: #e8edf5;
+  --text-dim: #6b7a99;
+  --text-mid: #9aaabf;
+  --highlight-bg: rgba(0,229,255,0.18);
+  --highlight-word: #00e5ff;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --player-h: 172px;
+  --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="light"] {
+  --bg: #f0f3f8;
+  --surface: #ffffff;
+  --surface2: #e8edf5;
+  --border: rgba(0,0,0,0.08);
+  --border-hover: rgba(0,0,0,0.15);
+  --text: #111827;
+  --text-dim: #9aaabf;
+  --text-mid: #4b5a75;
+  --highlight-bg: rgba(0,150,180,0.15);
+  --highlight-word: #0070a8;
+  --cyan: #0090b8;
+  --cyan-dim: rgba(0,144,184,0.1);
+}
+
+/* ─── RESET & BASE ───────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', 'Noto Sans Bengali', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px calc(var(--player-h) + 40px);
+  transition: background var(--transition), color var(--transition);
+}
+
+/* ─── LAYOUT ─────────────────────────────────────────────────────── */
+.app { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 16px; }
+
+/* ─── HEADER ─────────────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 4px;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 18px; font-weight: 500;
+  color: var(--cyan);
+}
+.logo h1 {
+  font-size: 1.35rem; font-weight: 600;
+  letter-spacing: -0.02em;
+  background: linear-gradient(110deg, var(--cyan), var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header-actions { display: flex; align-items: center; gap: 8px; }
+
+.icon-btn {
+  width: 36px; height: 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-mid);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+  font-size: 15px;
+}
+.icon-btn:hover { border-color: var(--border-hover); color: var(--text); background: var(--surface2); }
+.icon-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* ─── TOOLBAR ────────────────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.voice-select-wrapper {
+  position: relative; flex: 1; min-width: 160px; max-width: 300px;
+}
+.voice-select-wrapper::after {
+  content: '';
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  width: 0; height: 0;
+  border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-top: 5px solid var(--text-dim);
+  pointer-events: none;
+}
+.voice-select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 8px 30px 8px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  appearance: none;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.voice-select:hover { border-color: var(--border-hover); }
+.voice-select:focus { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.lang-badge {
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  color: var(--text-mid);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.toolbar-btn {
+  padding: 7px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-mid);
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+.toolbar-btn:hover { border-color: var(--border-hover); color: var(--text); background: var(--surface2); }
+.toolbar-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* ─── EDITOR ─────────────────────────────────────────────────────── */
+.editor-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+  transition: border-color var(--transition);
+}
+.editor-card:focus-within { border-color: rgba(0,229,255,0.3); }
+
+/* Reading highlight layer */
+.reader-output {
+  display: none;
+  position: absolute; inset: 0;
+  padding: 20px;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  overflow-y: auto;
+  background: var(--surface);
+  z-index: 2;
+  pointer-events: none;
+}
+.reader-output.active { display: block; }
+
+.word-token {
+  display: inline;
+  padding: 1px 2px;
+  border-radius: 3px;
+  transition: background 0.1s, color 0.1s;
+}
+.word-token.active {
+  background: var(--highlight-bg);
+  color: var(--highlight-word);
+  border-radius: 4px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 300px;
+  max-height: 480px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: 'DM Sans', 'Noto Sans Bengali', sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  padding: 20px;
+  outline: none;
+  resize: vertical;
+}
+textarea::placeholder { color: var(--text-dim); }
+
+.editor-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--border);
+}
+.char-count { font-size: 0.78rem; color: var(--text-dim); font-family: 'DM Mono', monospace; }
+.reading-status {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  display: flex; align-items: center; gap: 6px;
+}
+.status-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--text-dim);
+  transition: var(--transition);
+}
+.status-dot.playing { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); animation: pulse 1.4s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ─── SHORTCUTS HINT ─────────────────────────────────────────────── */
+.shortcuts {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  padding: 2px 0;
+}
+kbd {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-mid);
+  white-space: nowrap;
+}
+
+/* ─── PLAYER PANEL ───────────────────────────────────────────────── */
+.player-panel {
+  position: fixed;
+  bottom: 24px; left: 50%; transform: translateX(-50%);
+  width: calc(100% - 32px); max-width: 680px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 18px 22px 20px;
+  z-index: 1000;
+  backdrop-filter: blur(24px);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.45);
+  transition: border-color var(--transition);
+}
+.player-panel.playing { border-color: rgba(0,229,255,0.2); }
+
+/* Progress bar */
+.progress-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.time-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  min-width: 38px;
+  tabular-nums: all;
+}
+.time-label.right { text-align: right; }
+
+.seekbar {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 10px;
+  outline: none;
+  cursor: pointer;
+  position: relative;
+}
+.seekbar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan-glow);
+  cursor: grab;
+  transition: transform 0.15s;
+}
+.seekbar:active::-webkit-slider-thumb { transform: scale(1.3); cursor: grabbing; }
+.seekbar::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--cyan); border: none;
+  box-shadow: 0 0 8px var(--cyan-glow);
+}
+.seekbar-fill {
+  pointer-events: none;
+}
+
+/* Controls */
+.controls-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+.player-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-mid);
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  transition: var(--transition);
+  padding: 6px;
+}
+.player-btn:hover { color: var(--text); background: var(--surface2); }
+.player-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.btn-play {
+  width: 52px; height: 52px;
+  background: var(--cyan);
+  color: #000 !important;
+  border-radius: 50%;
+  padding: 0;
+  flex-shrink: 0;
+  font-size: 1.2rem;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn-play:hover { transform: scale(1.06); box-shadow: 0 0 20px var(--cyan-glow); background: var(--cyan) !important; }
+.btn-play:active { transform: scale(0.96); }
+
+.right-controls { display: flex; align-items: center; gap: 6px; }
+.left-controls { display: flex; align-items: center; gap: 6px; }
+.center-controls { display: flex; align-items: center; gap: 12px; }
+
+.speed-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 5px 10px;
+  cursor: pointer;
+  min-width: 48px;
+  text-align: center;
+  transition: var(--transition);
+}
+.speed-btn:hover { border-color: var(--border-hover); background: var(--surface); }
+.speed-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.seek-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* ─── SAVE/LOAD MODAL ────────────────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border-hover);
+  border-radius: 20px;
+  padding: 24px;
+  width: min(420px, 90vw);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.modal h2 { font-size: 1rem; font-weight: 600; }
+.modal-list {
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.save-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.save-item:hover { border-color: var(--border-hover); }
+.save-item-name { flex: 1; font-size: 0.88rem; }
+.save-item-meta { font-size: 0.75rem; color: var(--text-dim); font-family: 'DM Mono', monospace; }
+.save-item-del {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-dim); font-size: 1rem; padding: 2px 6px; border-radius: 4px;
+  transition: color 0.15s;
+}
+.save-item-del:hover { color: #ff5f5f; }
+.modal-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  padding: 9px 12px;
+  width: 100%;
+  transition: var(--transition);
+}
+.modal-input:focus { outline: 2px solid var(--cyan); outline-offset: 2px; border-color: transparent; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.btn-primary {
+  padding: 8px 18px;
+  background: var(--cyan);
+  border: none; border-radius: 8px;
+  color: #000; font-family: inherit; font-size: 0.85rem; font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary {
+  padding: 8px 16px;
+  background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text-mid); font-family: inherit; font-size: 0.85rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-secondary:hover { color: var(--text); border-color: var(--border-hover); }
+.empty-msg { text-align: center; color: var(--text-dim); font-size: 0.85rem; padding: 24px; }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────────── */
+@media (max-width: 560px) {
+  body { padding-bottom: calc(var(--player-h) + 60px); }
+  .logo h1 { font-size: 1.1rem; }
+  .shortcuts { display: none; }
+  .right-controls .speed-btn { min-width: 40px; padding: 4px 7px; }
+  textarea { min-height: 240px; font-size: 0.95rem; }
+  .player-panel { padding: 14px 16px 16px; bottom: 16px; }
+  .btn-play { width: 46px; height: 46px; font-size: 1rem; }
+  .left-controls .toolbar-btn { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app" role="main">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon" aria-hidden="true">V</div>
+      <h1>EchoSpeak Pro</h1>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle light/dark theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="saveModalBtn" title="Save / Load text" aria-label="Open save and load panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar" role="toolbar" aria-label="Voice settings">
+    <div class="voice-select-wrapper">
+      <select class="voice-select" id="voiceSelect" aria-label="Select voice"></select>
+    </div>
+    <span class="lang-badge" id="langBadge">EN</span>
+    <div style="flex:1"></div>
+    <div class="shortcuts" aria-label="Keyboard shortcuts">
+      <kbd>Space — Play/Pause</kbd>
+      <kbd>← → — Seek ±5s</kbd>
+      <kbd>S — Stop</kbd>
+    </div>
+  </div>
+
+  <!-- EDITOR -->
+  <div class="editor-card">
+    <!-- Word highlight overlay (shown during playback) -->
+    <div class="reader-output" id="readerOutput" aria-hidden="true"></div>
+    <textarea
+      id="textInput"
+      aria-label="Text to read aloud"
+      aria-multiline="true"
+      placeholder="Paste English or Bangla text here to begin…"
+    >Welcome to EchoSpeak Pro — your premium text-to-speech player.
+
+Try these features:
+1. Drag the seek bar to jump anywhere in the text.
+2. Use ← → to skip back or forward 5 seconds.
+3. Click the speed badge to cycle through playback rates.
+4. Press Space to play or pause at any time.
+5. Words are highlighted in real time as they are spoken!
+
+আপনি এখানে বাংলা টেক্সট পেস্ট করলে এটি অটোমেটিক বাংলা ভয়েস সিলেক্ট করবে।</textarea>
+    <div class="editor-footer">
+      <span class="char-count" id="charCount" aria-live="polite">0 chars</span>
+      <div class="reading-status">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusLabel">Ready</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PLAYER ─────────────────────────────────────────────────── -->
+<div class="player-panel" id="playerPanel" role="region" aria-label="Playback controls">
+
+  <div class="progress-row">
+    <span class="time-label" id="timeCurrent" aria-label="Current time">0:00</span>
+    <input
+      type="range" class="seekbar" id="seekbar"
+      min="0" max="1000" value="0" step="1"
+      aria-label="Seek through audio" aria-valuemin="0" aria-valuemax="1000"
+    >
+    <span class="time-label right" id="timeTotal" aria-label="Total time">0:00</span>
+  </div>
+
+  <div class="controls-row">
+    <!-- Left: Speed -->
+    <div class="left-controls">
+      <button class="speed-btn" id="speedBtn" aria-label="Playback speed">1.00×</button>
+    </div>
+
+    <!-- Center: Rewind / Play / Forward -->
+    <div class="center-controls">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+        <button class="player-btn" id="rewindBtn" aria-label="Rewind 5 seconds">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.99 5V1l-5 5 5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6h-2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+          </svg>
+        </button>
+        <span class="seek-label">−5s</span>
+      </div>
+
+      <button class="player-btn btn-play" id="playBtn" aria-label="Play">
+        <svg id="playIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </button>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+        <button class="player-btn" id="forwardBtn" aria-label="Forward 5 seconds">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.01 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/>
+          </svg>
+        </button>
+        <span class="seek-label">+5s</span>
+      </div>
+    </div>
+
+    <!-- Right: Stop -->
+    <div class="right-controls">
+      <button class="player-btn" id="stopBtn" aria-label="Stop playback">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="6" width="12" height="12" rx="2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SAVE/LOAD MODAL ───────────────────────────────────────────── -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h2 id="modalTitle">Saved Texts</h2>
+    <ul class="modal-list" id="saveList" aria-label="Saved texts"></ul>
+    <input class="modal-input" id="saveName" type="text" placeholder="Name this text…" aria-label="Save name">
+    <div class="modal-actions">
+      <button class="btn-secondary" id="modalClose">Cancel</button>
+      <button class="btn-primary" id="saveNowBtn">Save current text</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   ECHOSPEAK PRO — SYNC ENGINE v2
+   Key insight: onboundary charIndex is accurate but fires AFTER the
+   browser has already started speaking that word (latency varies
+   30–120 ms per browser/voice). We measure this latency live on the
+   first few events and subtract it as a calibrated offset so the
+   highlight leads the audio instead of lagging behind it.
+   For browsers that never fire onboundary (Firefox) we fall back to
+   a pure time-based estimator using real wall-clock elapsed time and
+   a per-session chars-per-second measurement.
+   ═══════════════════════════════════════════════════════════════════ */
+
+const synth = window.speechSynthesis;
+
+// ─── DOM refs ────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const textInput     = $('textInput');
+const seekbar       = $('seekbar');
+const playBtn       = $('playBtn');
+const playIcon      = $('playIcon');
+const stopBtn       = $('stopBtn');
+const rewindBtn     = $('rewindBtn');
+const forwardBtn    = $('forwardBtn');
+const speedBtn      = $('speedBtn');
+const voiceSelect   = $('voiceSelect');
+const timeCurrent   = $('timeCurrent');
+const timeTotal     = $('timeTotal');
+const charCount     = $('charCount');
+const langBadge     = $('langBadge');
+const statusDot     = $('statusDot');
+const statusLabel   = $('statusLabel');
+const playerPanel   = $('playerPanel');
+const readerOutput  = $('readerOutput');
+const themeToggleBtn= $('themeToggleBtn');
+const saveModalBtn  = $('saveModalBtn');
+const modalOverlay  = $('modalOverlay');
+const modalClose    = $('modalClose');
+const saveNowBtn    = $('saveNowBtn');
+const saveNameInput = $('saveName');
+const saveList      = $('saveList');
+
+// ─── Playback state ───────────────────────────────────────────────
+const RATES = [0.5, 0.75, 0.85, 1.0, 1.25, 1.5, 1.75, 2.0];
+let rateIdx      = 3;
+let currentRate  = RATES[rateIdx];
+
+let wordTokens   = [];   // {el, charStart, charEnd, wordIdx}
+let activeWordIdx= -1;
+let utterance    = null;
+let isPlaying    = false;
+let isSeeking    = false;
+
+// Time tracking
+let speechStartWall  = 0;   // performance.now() when speech actually started
+let charOffsetStart  = 0;   // which char we started from
+let pausedElapsed    = 0;   // seconds already elapsed before a pause
+let totalEstSecs     = 0;
+let rafId            = null;
+
+// Latency calibration
+// We collect the first N boundary events and compute the average gap
+// between "when we expected the word" (wall time) and "when event fired".
+// Then we subtract that offset from future events so highlight fires early.
+const CAL_SAMPLES    = 4;    // calibrate on first 4 boundary events
+let calSamples       = [];   // [{expectedWall, eventWall}]
+let latencyOffset    = 0.055; // seconds — initial conservative guess (55 ms)
+let boundaryFired    = false; // did this utterance fire any boundary events?
+
+// Fallback CPS (chars per second) — only used when no boundary events fire
+const FALLBACK_CPS   = 13.5;
+
+// ─── Utilities ───────────────────────────────────────────────────
+const fmt = s => {
+  s = Math.max(0, s);
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return `${m}:${String(sec).padStart(2, '0')}`;
+};
+
+// Current estimated elapsed seconds (wall-clock, pause-aware)
+function getElapsed() {
+  if (!isPlaying || speechStartWall === 0) return pausedElapsed;
+  return pausedElapsed + (performance.now() - speechStartWall) / 1000;
+}
+
+// Estimated absolute char position right now
+function getCharNow() {
+  const elapsed = getElapsed();
+  const cps = FALLBACK_CPS * currentRate;
+  return charOffsetStart + elapsed * cps;
+}
+
+// ─── Voice loading ────────────────────────────────────────────────
+function loadVoices() {
+  const voices = synth.getVoices().filter(v => v.name);
+  if (!voices.length) return;
+  const groups = {};
+  voices.forEach(v => {
+    const lang = v.lang.split('-')[0];
+    (groups[lang] = groups[lang] || []).push(v);
+  });
+  voiceSelect.innerHTML = '';
+  Object.entries(groups).sort().forEach(([lang, vs]) => {
+    const og = document.createElement('optgroup');
+    og.label = lang.toUpperCase();
+    vs.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.name;
+      opt.textContent = v.name.replace(/Microsoft |Google |Apple /g, '');
+      og.appendChild(opt);
+    });
+    voiceSelect.appendChild(og);
+  });
+  autoSelectVoice();
+}
+if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices;
+setTimeout(loadVoices, 80);
+
+function autoSelectVoice() {
+  const bangla = /[\u0980-\u09FF]/.test(textInput.value);
+  langBadge.textContent = bangla ? 'BN' : 'EN';
+  const voices = synth.getVoices();
+  const found  = voices.find(v => v.lang.toLowerCase().startsWith(bangla ? 'bn' : 'en'));
+  if (found) voiceSelect.value = found.name;
+  updateTotalTime();
+}
+
+function getVoice() {
+  return synth.getVoices().find(v => v.name === voiceSelect.value) || null;
+}
+
+// ─── Word tokeniser ───────────────────────────────────────────────
+// Builds a flat list of span elements, one per word, preserving whitespace.
+// charStart/charEnd are absolute positions in the FULL text (not sliced).
+function buildWordTokens(fullText, fromChar) {
+  readerOutput.innerHTML = '';
+  wordTokens = [];
+
+  // We only render the slice we're playing, but charStart must be absolute
+  const slice = fullText.slice(fromChar);
+  const frag  = document.createDocumentFragment();
+  const re    = /(\S+|\s+)/g;
+  let match;
+
+  while ((match = re.exec(slice)) !== null) {
+    const span = document.createElement('span');
+    span.textContent = match[0];
+    if (/\S/.test(match[0])) {
+      const wIdx = wordTokens.length;
+      span.className     = 'word-token';
+      span.dataset.idx   = wIdx;
+      wordTokens.push({
+        el:        span,
+        charStart: fromChar + match.index,
+        charEnd:   fromChar + match.index + match[0].length,
+        wordIdx:   wIdx
+      });
+    }
+    frag.appendChild(span);
+  }
+  readerOutput.appendChild(frag);
+}
+
+// ─── Highlight engine ─────────────────────────────────────────────
+// activateWord: called with the word index we want to highlight NOW.
+// Uses the token list directly (O(1) lookup by index).
+function activateByWordIdx(idx) {
+  if (idx === activeWordIdx) return;
+  if (activeWordIdx >= 0 && wordTokens[activeWordIdx])
+    wordTokens[activeWordIdx].el.classList.remove('active');
+  if (idx >= 0 && idx < wordTokens.length) {
+    wordTokens[idx].el.classList.add('active');
+    // Gentle scroll — only if the word is out of the visible reader area
+    wordTokens[idx].el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  activeWordIdx = idx;
+}
+
+// Find word index by absolute char position (binary search, O(log n))
+function wordIdxAtChar(absChar) {
+  let lo = 0, hi = wordTokens.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const t   = wordTokens[mid];
+    if (t.charEnd <= absChar)       lo = mid + 1;
+    else if (t.charStart > absChar) hi = mid - 1;
+    else return mid;
+  }
+  // Didn't land inside a word — return the nearest one to the left
+  return Math.max(0, lo - 1);
+}
+
+// ─── RAF loop ─────────────────────────────────────────────────────
+// Runs every frame while playing. Its ONLY job is to:
+//   1. Update the seekbar + timestamps (cheap DOM writes)
+//   2. Drive highlight when boundary events aren't firing (Firefox fallback)
+// When boundary events ARE firing, highlight is already set there; RAF
+// just provides the time-display smoothness.
+function startRaf() {
+  stopRaf();
+  let lastFallbackWord = -1;
+
+  const tick = () => {
+    if (!isPlaying) return;
+    const elapsed = getElapsed();
+
+    // Progress bar
+    if (!isSeeking) {
+      const frac = totalEstSecs > 0 ? Math.min(elapsed / totalEstSecs, 1) : 0;
+      seekbar.value = Math.round(frac * 1000);
+      timeCurrent.textContent = fmt(elapsed);
+    }
+
+    // Fallback highlight (only when boundary never fired for this utterance)
+    if (!boundaryFired && wordTokens.length) {
+      const approxChar = getCharNow();
+      const idx = wordIdxAtChar(Math.min(approxChar, wordTokens[wordTokens.length - 1].charEnd - 1));
+      if (idx !== lastFallbackWord) {
+        activateByWordIdx(idx);
+        lastFallbackWord = idx;
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
+}
+
+function stopRaf() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+}
+
+// ─── Main speech function ─────────────────────────────────────────
+function startSpeech(fromChar) {
+  stopRaf();
+  synth.cancel();   // cancel clears the queue synchronously
+
+  const text = textInput.value;
+  if (!text.trim()) return;
+
+  fromChar = Math.max(0, Math.min(fromChar, text.length - 1));
+  charOffsetStart = fromChar;
+  pausedElapsed   = 0;
+  speechStartWall = 0;   // will be set in onstart
+  calSamples      = [];
+  boundaryFired   = false;
+  activeWordIdx   = -1;
+
+  buildWordTokens(text, fromChar);
+  readerOutput.classList.add('active');
+
+  utterance = new SpeechSynthesisUtterance(text.slice(fromChar));
+  const voice = getVoice();
+  if (voice) utterance.voice = voice;
+  utterance.rate = currentRate;
+
+  // ── onboundary: the core sync logic ──────────────────────────────
+  utterance.onboundary = e => {
+    if (e.name !== 'word') return;
+    boundaryFired = true;
+
+    // Absolute char in the full text
+    const absChar = fromChar + e.charIndex;
+
+    // ── Latency calibration ────────────────────────────────────────
+    // "Expected wall time" = time when this word SHOULD have started
+    // based on its char position and our measured speech rate.
+    // "Event wall time"   = now (when the browser fired the callback).
+    // The gap between them is the browser's highlight latency.
+    if (calSamples.length < CAL_SAMPLES && speechStartWall > 0) {
+      const charsFromStart   = absChar - fromChar;
+      const cps              = FALLBACK_CPS * currentRate;
+      const expectedWall     = speechStartWall + (charsFromStart / cps) * 1000;
+      const gap              = (performance.now() - expectedWall) / 1000; // seconds
+      // Only trust positive gaps (event late, not early) < 300 ms
+      if (gap > 0 && gap < 0.3) {
+        calSamples.push(gap);
+        if (calSamples.length >= 2) {
+          latencyOffset = calSamples.reduce((a, b) => a + b, 0) / calSamples.length;
+        }
+      }
+    }
+
+    // ── Apply calibrated offset ─────────────────────────────────────
+    // We advance by latencyOffset characters worth of reading time
+    // so the highlight arrives slightly BEFORE the word is spoken.
+    const cps          = FALLBACK_CPS * currentRate;
+    const ahead        = Math.round(latencyOffset * cps);   // chars to look ahead
+    const targetChar   = Math.min(absChar + ahead, text.length - 1);
+    const idx          = wordIdxAtChar(targetChar);
+    activateByWordIdx(idx);
+
+    // Keep elapsed time in sync with boundary position (more accurate than wall clock)
+    pausedElapsed   = (absChar - fromChar) / cps;
+    speechStartWall = performance.now();   // reset wall clock anchor
+  };
+
+  utterance.onstart = () => {
+    speechStartWall = performance.now();
+    setPlayingState(true);
+    startRaf();
+  };
+
+  utterance.onend = () => {
+    stopRaf();
+    // Natural end — only reset if not cancelled for seek/stop
+    const elapsed = getElapsed();
+    if (elapsed >= totalEstSecs - 0.5) {
+      resetPlayback(true);
+    }
+  };
+
+  utterance.onerror = e => {
+    if (e.error !== 'interrupted' && e.error !== 'canceled') {
+      console.warn('SpeechSynthesis error:', e.error);
+      resetPlayback(true);
+    }
+  };
+
+  synth.speak(utterance);
+}
+
+// ─── Reset ───────────────────────────────────────────────────────
+function resetPlayback(fullReset = false) {
+  stopRaf();
+  if (fullReset) synth.cancel();
+  setPlayingState(false);
+  if (fullReset) {
+    pausedElapsed   = 0;
+    charOffsetStart = 0;
+    speechStartWall = 0;
+    activeWordIdx   = -1;
+    seekbar.value   = 0;
+    timeCurrent.textContent = '0:00';
+    readerOutput.classList.remove('active');
+    wordTokens.forEach(t => t.el.classList.remove('active'));
+  }
+}
+
+// ─── UI state helpers ─────────────────────────────────────────────
+function setPlayingState(playing) {
+  isPlaying = playing;
+  playIcon.innerHTML = playing
+    ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+    : '<path d="M8 5v14l11-7z"/>';
+  playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  statusDot.className   = 'status-dot' + (playing ? ' playing' : '');
+  statusLabel.textContent = playing ? 'Reading…' : 'Ready';
+  playerPanel.className = 'player-panel' + (playing ? ' playing' : '');
+}
+
+function updateTotalTime() {
+  const cps      = FALLBACK_CPS * currentRate;
+  totalEstSecs   = (textInput.value.length || 0) / cps;
+  timeTotal.textContent = fmt(totalEstSecs);
+  charCount.textContent = `${textInput.value.length} chars`;
+}
+
+// ─── Controls ────────────────────────────────────────────────────
+playBtn.addEventListener('click', () => {
+  if (isPlaying) {
+    // Pause — record how far we got
+    pausedElapsed = getElapsed();
+    speechStartWall = 0;
+    synth.pause();
+    stopRaf();
+    setPlayingState(false);
+  } else {
+    if (synth.paused) {
+      speechStartWall = performance.now();
+      synth.resume();
+      setPlayingState(true);
+      startRaf();
+    } else {
+      // Fresh start from seekbar position
+      const frac  = seekbar.value / 1000;
+      const char  = Math.round(frac * textInput.value.length);
+      pausedElapsed = frac * totalEstSecs;
+      startSpeech(char);
+    }
+  }
+});
+
+stopBtn.addEventListener('click', () => resetPlayback(true));
+
+rewindBtn.addEventListener('click', () => {
+  const elapsed = Math.max(0, getElapsed() - 5);
+  const cps     = FALLBACK_CPS * currentRate;
+  const char    = Math.round(charOffsetStart + elapsed * cps);
+  pausedElapsed = elapsed;
+  startSpeech(Math.max(0, char));
+});
+
+forwardBtn.addEventListener('click', () => {
+  const elapsed = Math.min(totalEstSecs, getElapsed() + 5);
+  const cps     = FALLBACK_CPS * currentRate;
+  const char    = Math.round(charOffsetStart + elapsed * cps);
+  pausedElapsed = elapsed;
+  startSpeech(Math.min(char, textInput.value.length - 1));
+});
+
+// Seekbar
+seekbar.addEventListener('pointerdown', () => { isSeeking = true; });
+seekbar.addEventListener('input', () => {
+  const frac = seekbar.value / 1000;
+  timeCurrent.textContent = fmt(frac * totalEstSecs);
+  // Preview highlight while scrubbing
+  if (wordTokens.length) {
+    const char = Math.round(frac * textInput.value.length);
+    activateByWordIdx(wordIdxAtChar(char));
+    readerOutput.classList.add('active');
+  }
+});
+seekbar.addEventListener('change', () => {
+  isSeeking = false;
+  const frac  = seekbar.value / 1000;
+  const char  = Math.round(frac * textInput.value.length);
+  pausedElapsed = frac * totalEstSecs;
+  if (isPlaying || synth.speaking || synth.paused) startSpeech(char);
+});
+seekbar.addEventListener('pointerup', () => { isSeeking = false; });
+
+// Speed
+speedBtn.addEventListener('click', () => {
+  rateIdx     = (rateIdx + 1) % RATES.length;
+  currentRate = RATES[rateIdx];
+  speedBtn.textContent = currentRate.toFixed(2) + '×';
+  updateTotalTime();
+  if (isPlaying || synth.paused) {
+    const frac = seekbar.value / 1000;
+    startSpeech(Math.round(frac * textInput.value.length));
+  }
+});
+
+// Text changes
+textInput.addEventListener('input', () => {
+  autoSelectVoice();
+  if (isPlaying || synth.speaking) resetPlayback(true);
+});
+
+// Voice change
+voiceSelect.addEventListener('change', () => {
+  if (isPlaying || synth.paused) {
+    const frac = seekbar.value / 1000;
+    startSpeech(Math.round(frac * textInput.value.length));
+  }
+});
+
+// ─── Keyboard shortcuts ───────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.target === saveNameInput) return;
+  const inText = e.target === textInput;
+  if (e.code === 'Space'      && !inText) { e.preventDefault(); playBtn.click(); }
+  if (e.code === 'KeyS'       && !inText) { e.preventDefault(); stopBtn.click(); }
+  if (e.code === 'ArrowLeft'  && !inText) { e.preventDefault(); rewindBtn.click(); }
+  if (e.code === 'ArrowRight' && !inText) { e.preventDefault(); forwardBtn.click(); }
+});
+
+// ─── Theme ───────────────────────────────────────────────────────
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('esp-theme', t);
+}
+themeToggleBtn.addEventListener('click', () => {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+const savedTheme = localStorage.getItem('esp-theme');
+if (savedTheme) applyTheme(savedTheme);
+
+// ─── Save / Load ──────────────────────────────────────────────────
+const STORAGE_KEY = 'esp-saved-texts';
+const getSaved = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } };
+const setSaved = arr => localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+
+function renderSaveList() {
+  const items = getSaved();
+  if (!items.length) { saveList.innerHTML = '<li class="empty-msg">No saved texts yet.</li>'; return; }
+  saveList.innerHTML = '';
+  items.forEach((item, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<div class="save-item" data-idx="${i}" tabindex="0" role="button" aria-label="Load ${item.name}">
+      <span class="save-item-name">${item.name}</span>
+      <span class="save-item-meta">${item.chars}c</span>
+      <button class="save-item-del" data-del="${i}" aria-label="Delete ${item.name}">✕</button>
+    </div>`;
+    saveList.appendChild(li);
+  });
+}
+
+saveModalBtn.addEventListener('click', () => {
+  renderSaveList(); modalOverlay.classList.add('open'); saveNameInput.value = '';
+  setTimeout(() => saveNameInput.focus(), 50);
+});
+modalClose.addEventListener('click', () => modalOverlay.classList.remove('open'));
+modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) modalOverlay.classList.remove('open'); });
+
+saveNowBtn.addEventListener('click', () => {
+  const name = saveNameInput.value.trim() || `Text ${Date.now()}`;
+  const arr  = getSaved();
+  arr.unshift({ name, text: textInput.value, chars: textInput.value.length });
+  setSaved(arr.slice(0, 20));
+  renderSaveList();
+  saveNameInput.value = '';
+});
+
+saveList.addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const arr = getSaved(); arr.splice(+del.dataset.del, 1);
+    setSaved(arr); renderSaveList(); return;
+  }
+  const item = e.target.closest('[data-idx]');
+  if (item) {
+    const arr = getSaved();
+    if (arr[+item.dataset.idx]) {
+      textInput.value = arr[+item.dataset.idx].text;
+      autoSelectVoice(); modalOverlay.classList.remove('open');
+    }
+  }
+});
+saveList.addEventListener('keydown', e => { if (e.key === 'Enter') e.target.click(); });
+
+// ─── Init ─────────────────────────────────────────────────────────
+updateTotalTime();
+charCount.textContent = `${textInput.value.length} chars`;
+</script>
+</body>
+</html>
